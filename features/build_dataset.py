@@ -30,13 +30,16 @@ for file_path, label in files:
         tcp_count = 0
         udp_count = 0
         unique_ips = set()
+        unique_ports = set()
         syn_count = 0
+        timestamps = []
 
         for packet in window:
 
             if IP in packet:
 
                 packet_sizes.append(len(packet))
+                timestamps.append(float(packet.time))
 
                 unique_ips.add(packet[IP].src)
                 unique_ips.add(packet[IP].dst)
@@ -44,6 +47,7 @@ for file_path, label in files:
                 if TCP in packet:
 
                     tcp_count += 1
+                    unique_ports.add(packet[TCP].dport)
 
                     flags = str(packet[TCP].flags)
 
@@ -53,11 +57,46 @@ for file_path, label in files:
                 elif UDP in packet:
 
                     udp_count += 1
+                    unique_ports.add(packet[UDP].dport)
 
         avg_packet_size = (
             sum(packet_sizes) / len(packet_sizes)
             if packet_sizes else 0
         )
+
+        packet_size_std = (
+            pd.Series(packet_sizes).std()
+            if len(packet_sizes) > 1
+            else 0
+        )
+
+        tcp_ratio = (
+            tcp_count / packet_count
+            if packet_count > 0
+            else 0
+        )
+
+        syn_ratio = (
+            syn_count / packet_count
+            if packet_count > 0
+            else 0
+        )
+
+        if len(timestamps) > 1:
+
+            timestamps.sort()
+
+            interarrivals = [
+                timestamps[j+1] - timestamps[j]
+                for j in range(len(timestamps)-1)
+            ]
+
+            avg_interarrival_time = (
+                sum(interarrivals) / len(interarrivals)
+            )
+
+        else:
+            avg_interarrival_time = 0
 
         all_data.append({
             "packet_count": packet_count,
@@ -66,6 +105,11 @@ for file_path, label in files:
             "udp_count": udp_count,
             "unique_ips": len(unique_ips),
             "syn_count": syn_count,
+            "tcp_ratio": tcp_ratio,
+            "syn_ratio": syn_ratio,
+            "packet_size_std": packet_size_std,
+            "avg_interarrival_time": avg_interarrival_time,
+            "unique_ports": len(unique_ports),
             "label": label
         })
 

@@ -12,7 +12,12 @@ X = df[[
     "tcp_count",
     "udp_count",
     "unique_ips",
-    "syn_count"
+    "syn_count",
+    "tcp_ratio",
+    "syn_ratio",
+    "packet_size_std",
+    "avg_interarrival_time",
+    "unique_ports"
 ]]
 
 y = df["label"]

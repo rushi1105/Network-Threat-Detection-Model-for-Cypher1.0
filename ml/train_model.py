@@ -2,7 +2,7 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 import joblib
 
-df = pd.read_csv("data/aggregated_features_2.csv")
+df = pd.read_csv("data/final_dataset.csv")
 
 X = df[[
     "packet_count",
@@ -10,7 +10,12 @@ X = df[[
     "tcp_count",
     "udp_count",
     "unique_ips",
-    "syn_count"
+    "syn_count",
+    "tcp_ratio",
+    "syn_ratio",
+    "packet_size_std",
+    "avg_interarrival_time",
+    "unique_ports"
 ]]
 
 model = IsolationForest(
