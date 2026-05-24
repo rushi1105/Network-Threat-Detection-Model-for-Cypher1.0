@@ -1,0 +1,12 @@
+venv/
+.venv/
+.vscode/
+
+__pycache__/
+*.pyc
+
+*.pkl
+*.csv
+*.pcap
+
+.streamlit/
