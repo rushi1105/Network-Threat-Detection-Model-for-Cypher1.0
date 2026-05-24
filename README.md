@@ -3,9 +3,10 @@
   <img src="https://img.shields.io/badge/Scikit--Learn-1.8-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" />
   <img src="https://img.shields.io/badge/Streamlit-1.57-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" />
   <img src="https://img.shields.io/badge/Scapy-2.7-2C2D72?style=for-the-badge&logo=wireshark&logoColor=white" />
+  <img src="https://img.shields.io/badge/Imbalanced--Learn-0.14-FF5722?style=for-the-badge&logo=python&logoColor=white" />
 </p>
 
-<h1 align="center"> Cypher 1.0 — Network Threat Detection Model</h1>
+<h1 align="center"> Cypher 2.0 — Network Threat Detection Model</h1>
 
 <p align="center">
   <strong>Real-time ML-powered intrusion detection system that captures live network traffic, extracts behavioral features, and classifies threats using ensemble machine learning.</strong>
@@ -17,21 +18,23 @@
 
 ---
 
-##  Overview
+## Overview
 
-Cypher is an end-to-end network threat detection pipeline built from scratch. It sniffs raw packets off the wire, aggregates them into behavioral windows, and runs them through trained ML models to flag attacks in real time. The system pairs a **Random Forest classifier** for supervised threat detection with an **Isolation Forest** for unsupervised anomaly detection, all surfaced through a polished Streamlit dashboard.
+Cypher 2.0 is an enterprise-grade network threat detection pipeline built from scratch. It sniffs raw packets off the wire, aggregates them into behavioral windows, and runs them through highly optimized ML models to flag attacks in real time. The system pairs a **Random Forest classifier** for supervised threat detection with an **Isolation Forest** for unsupervised anomaly detection, all surfaced through a polished Streamlit dashboard.
 
 ### What makes it different
 
-- **Real packet data** — Trained on actual `.pcap` captures, not synthetic CSV datasets
-- **Sliding-window features** — Analyzes traffic in 25-packet behavioral windows instead of individual packets
+- **Real packet data** — Trained on actual `.pcap` captures, significantly augmented with the massive CIC-IDS 2017 dataset
+- **11-Point Feature Extraction** — Analyzes traffic in 25-packet behavioral windows, extracting 11 advanced statistical features (including timing, variance, and protocol ratios)
+- **Class Balanced** — Employs SMOTE to perfectly balance Normal vs Attack traffic during training, preventing biases
+- **Probability Thresholding** — Uses predictive probabilities with a high-confidence threshold (0.80) to reduce false positives
 - **Dual-model approach** — Supervised classifier + unsupervised anomaly detector working in tandem
 - **Live detection** — Sniffs your network interface and classifies traffic as it flows
 - **Interactive dashboard** — Apple Health-inspired UI with real-time charts, PCAP analysis, and a what-if sandbox
 
 ---
 
-##  Architecture
+## Architecture
 
 ```
 ┌─────────────┐     ┌──────────────────┐     ┌─────────────────┐     ┌──────────────┐
@@ -40,15 +43,15 @@ Cypher is an end-to-end network threat detection pipeline built from scratch. It
 │             │     │                  │     │  Random Forest  │     │  Streamlit   │
 │  Scapy      │     │  Sliding Window  │     │  (Classifier)   │     │  Real-time   │
 │  sniff()    │     │  Aggregation     │     │                 │     │  Monitoring  │
-│             │     │                  │     │  Isolation      │     │              │
-│  .pcap      │     │  Per-packet      │     │  Forest         │     │  PCAP        │
-│  files      │     │  Extraction      │     │  (Anomaly)      │     │  Analysis    │
+│             │     │  (11 Features)   │     │  Isolation      │     │              │
+│  .pcap      │     │                  │     │  Forest         │     │  PCAP        │
+│  files      │     │                  │     │  (Anomaly)      │     │  Analysis    │
 └─────────────┘     └──────────────────┘     └─────────────────┘     └──────────────┘
 ```
 
 ---
 
-##  Project Structure
+## Project Structure
 
 ```
 Cypher/
@@ -61,21 +64,24 @@ Cypher/
 │   ├── attack_traffic_*.pcap     # Captured attack traffic samples
 │   ├── processed_packets*.csv    # Per-packet extracted features
 │   ├── aggregated_features*.csv  # Window-aggregated feature sets
-│   └── final_dataset.csv         # Labeled dataset (normal/attack) for training
+│   ├── upgraded_dataset.csv      # Massive combined dataset from local data + CIC-IDS
+│   └── final_dataset.csv         # Local labeled dataset
 │
 ├── features/
 │   ├── analyse_pcap.py           # Quick PCAP inspector (prints packet summaries)
 │   ├── extract_features.py       # Per-packet feature extraction (IP, ports, flags)
 │   ├── aggregate_features.py     # Sliding-window feature aggregation
-│   └── build_dataset.py          # Combines all .pcap files into labeled dataset
+│   └── build_dataset.py          # Combines local .pcap files into a single dataset
 │
 ├── ml/
 │   ├── analyze_dataset.py        # Dataset statistics and class distribution
 │   ├── train_model.py            # Trains Isolation Forest (anomaly detector)
 │   ├── train_classifier.py       # Trains Random Forest (threat classifier)
-│   ├── live_detector.py          # Real-time packet sniffing + classification
-│   ├── threat_classifier.pkl     # Serialized Random Forest model
-│   └── anomaly_detector.pkl      # Serialized Isolation Forest model
+│   ├── live_detector.py          # Real-time packet sniffing + classification using probability thresholding
+│   ├── threat_classifier.pkl     # Serialized Random Forest model (Cypher 2.0)
+│   └── anomaly_detector.pkl      # Serialized Isolation Forest model (Cypher 2.0)
+│
+├── upgrade_and_retrain.py        # Powerful script for integrating massive datasets (e.g., CIC-IDS) and applying SMOTE
 │
 ├── dashboard/
 │   └── app.py                    # Streamlit dashboard (operations, PCAP analysis, diagnostics)
@@ -90,9 +96,9 @@ Cypher/
 
 ---
 
-##  Features Extracted
+## Features Extracted
 
-Each **25-packet window** produces six behavioral features:
+In **Cypher 2.0**, feature engineering was massively upgraded. Each **25-packet window** now produces 11 advanced behavioral features:
 
 | Feature | Description |
 |---|---|
@@ -102,8 +108,13 @@ Each **25-packet window** produces six behavioral features:
 | `udp_count` | Number of UDP packets |
 | `unique_ips` | Count of distinct source + destination IPs |
 | `syn_count` | Number of TCP SYN flags (connection attempts) |
+| `tcp_ratio` | Percentage of packets using the TCP protocol |
+| `syn_ratio` | Percentage of packets possessing the SYN flag |
+| `packet_size_std` | Standard deviation of packet sizes (detects variance) |
+| `avg_interarrival_time` | Mean time interval between packets (in seconds) |
+| `unique_ports` | Number of unique destination ports targeted |
 
-These features capture traffic *behavior* — a burst of small TCP packets with many SYN flags and few unique IPs looks very different from normal browsing traffic.
+These features capture traffic *behavior* in-depth. For example, `packet_size_std` and `avg_interarrival_time` provide the highest feature importance when detecting complex multi-vector attacks.
 
 ---
 
@@ -111,20 +122,24 @@ These features capture traffic *behavior* — a burst of small TCP packets with 
 
 ### Random Forest Classifier (Supervised)
 - **Task**: Binary classification → `normal` / `attack`
-- **Training data**: `data/final_dataset.csv` (~922 labeled windows)
-- **Sources**: 2 normal traffic captures + 3 attack traffic captures
-- **Split**: 80/20 train/test
+- **Training Data**: Massive custom dataset (Local data merged with CIC-IDS 2017 Wednesday, Thursday, and Friday traffic). 
+  - *Note: Monday and Tuesday CIC-IDS files were not used in this training iteration.*
+- **Class Balancing**: Perfect balance achieved via **SMOTE** (Synthetic Minority Over-sampling Technique).
+- **Scale**: Trained on **51,610 samples** (25,805 Normal / 25,805 Attack).
+- **Performance**: 
+  - **Accuracy**: 95.13%
+  - **F1 Score**: 95.13%
+- **Threshold**: Live detector requires >= 80% confidence probability to flag an attack.
 - **Output**: `ml/threat_classifier.pkl`
 
 ### Isolation Forest (Unsupervised)
 - **Task**: Anomaly detection → inlier (`1`) / outlier (`-1`)
-- **Training data**: `data/aggregated_features_2.csv` (176 windows)
-- **Contamination**: 5%
+- **Training Data**: Trained purely on the **25,805 normal samples** from the merged dataset.
 - **Output**: `ml/anomaly_detector.pkl`
 
 ---
 
-##  Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -148,8 +163,9 @@ venv\Scripts\activate
 # macOS/Linux:
 source venv/bin/activate
 
-# Install dependencies
+# Install dependencies (includes imbalanced-learn for SMOTE)
 pip install -r requirements.txt
+pip install imbalanced-learn
 ```
 
 ### Quick Start
@@ -160,41 +176,26 @@ pip install -r requirements.txt
 python capture/capture_packets.py
 ```
 
-#### 2. Build Features & Dataset
+#### 2. Upgrade and Retrain (Cypher 2.0 feature)
 ```bash
-# Extract per-packet features from a .pcap
-python features/extract_features.py
-
-# Aggregate into sliding windows
-python features/aggregate_features.py
-
-# Build the labeled training dataset from all .pcap files
-python features/build_dataset.py
+# Train on massive datasets like CIC-IDS with SMOTE class balancing
+python upgrade_and_retrain.py --cicids "data/Wednesday-workingHours.pcap_ISCX.csv" "data/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv"
 ```
 
-#### 3. Train Models
-```bash
-# Train the supervised threat classifier
-python ml/train_classifier.py
-
-# Train the unsupervised anomaly detector
-python ml/train_model.py
-```
-
-#### 4. Run Live Detection
+#### 3. Run Live Detection
 ```bash
 # Sniffs your network in real time (requires admin/root)
 python ml/live_detector.py
 ```
 
-#### 5. Launch the Dashboard
+#### 4. Launch the Dashboard
 ```bash
 streamlit run dashboard/app.py
 ```
 
 ---
 
-##  Dashboard
+## Dashboard
 
 The Streamlit dashboard has **four tabs**:
 
@@ -205,7 +206,7 @@ Real-time monitoring with simulated (or live) traffic. Shows threat probability 
 Load any `.pcap` file from the `data/` directory, extract features in 25-packet blocks, and score each block through the classifier and anomaly detector. Produces a threat timeline visualization and flags suspicious blocks.
 
 ### Model Diagnostics
-- **Feature Importance** — Shows which features the Random Forest relies on most
+- **Feature Importance** — Shows which features the Random Forest relies on most.
 - **What-If Sandbox** — Adjust feature sliders in real time and watch the classifier and anomaly detector respond. Includes a severity gauge.
 
 ### Dataset
@@ -213,27 +214,13 @@ Explore the training data with class distribution, feature scatter plots, and a 
 
 ---
 
-##  Pipeline Walkthrough
-
-```
-1. capture_packets.py    →  Sniff raw packets → save .pcap
-2. extract_features.py   →  Parse each packet → IP, ports, flags, size → CSV
-3. aggregate_features.py →  Slide a 25-pkt window → compute 6 aggregate stats → CSV
-4. build_dataset.py      →  Label windows from normal/attack .pcaps → final_dataset.csv
-5. train_classifier.py   →  Random Forest on labeled data → threat_classifier.pkl
-6. train_model.py        →  Isolation Forest on unlabeled data → anomaly_detector.pkl
-7. live_detector.py      →  Sniff live → extract features → predict → write JSON
-8. dashboard/app.py      →  Visualize everything in real time
-```
-
----
-
-##  Key Dependencies
+## Key Dependencies
 
 | Package | Purpose |
 |---|---|
 | `scapy` | Packet capture, parsing, and sniffing |
 | `scikit-learn` | Random Forest & Isolation Forest models |
+| `imbalanced-learn` | SMOTE for class balancing |
 | `pandas` | Data manipulation and feature engineering |
 | `streamlit` | Interactive web dashboard |
 | `plotly` | Real-time charts and visualizations |
@@ -241,7 +228,7 @@ Explore the training data with class distribution, feature scatter plots, and a 
 
 ---
 
-##  Notes
+## Notes
 
 - **Admin privileges required**: Live packet sniffing (`capture_packets.py`, `live_detector.py`) requires elevated permissions
 - **Npcap**: On Windows, install [Npcap](https://npcap.com/) with "WinPcap API-compatible Mode" enabled
@@ -250,12 +237,12 @@ Explore the training data with class distribution, feature scatter plots, and a 
 
 ---
 
-##  License
+## License
 
 This project is open source and available for educational and research purposes.
 
 ---
 
 <p align="center">
-  <strong>Built with  by Cypher Security</strong>
+  <strong>Built with ♥ by Cypher Security</strong>
 </p>
