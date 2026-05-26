@@ -20,7 +20,7 @@
 
 ## Overview
 
-Cypher 2.0 is a network threat detection pipeline built from scratch. It sniffs raw packets off the wire, aggregates them into behavioral windows, and runs them through highly optimized ML models to flag attacks in real time. The system pairs a **Random Forest classifier** for supervised threat detection with an **Isolation Forest** for unsupervised anomaly detection, all surfaced through a polished Streamlit dashboard.
+Cypher 2.0 is my personal network threat detection pipeline built from scratch. It sniffs raw packets off the wire, aggregates them into behavioral windows, and runs them through highly optimized ML models to flag attacks in real time. The system pairs a **Random Forest classifier** for supervised threat detection with an **Isolation Forest** for unsupervised anomaly detection, all surfaced through a polished Streamlit dashboard.
 
 ### What makes it different
 
